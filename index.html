@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Before the Storm</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg-dark: #0a0e1a;
+    --bg-card: #151b2e;
+    --bg-card-hover: #1c2440;
+    --accent: #d4a04a;
+    --accent-glow: #e8b85a;
+    --text: #e8e6e1;
+    --text-dim: #8a8d9b;
+    --pass: #4ade80;
+    --fail: #f87171;
+    --excel: #facc15;
+    --prayer: #a78bfa;
+    --scripture: #60a5fa;
+    --fellowship: #f472b6;
+    --integrity: #4ade80;
+    --service: #fb923c;
+    --scroll-pink: #ff6b9d;
+    --scroll-blue: #4ecdc4;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-dark);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  #game {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  .screen { display: none; opacity: 0; transition: opacity 0.5s ease; }
+  .screen.active { display: block; opacity: 1; }
+  .screen.fade-in { animation: fadeIn 0.6s ease forwards; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeInSlow { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes shake { 0%, 100% { transform: translateX(0); } 10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); } 20%, 40%, 60%, 80% { transform: translateX(4px); } }
+  @keyframes lightning { 0% { opacity: 0; } 5% { opacity: 1; } 10% { opacity: 0; } 15% { opacity: 0.8; } 20% { opacity: 0; } 100% { opacity: 0; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes phonePulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 20px rgba(255,107,157,0.2); } 50% { transform: scale(1.03); box-shadow: 0 0 35px rgba(255,107,157,0.4); } }
+  @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-80px) scale(1.5); } }
+  @keyframes badgeWiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+  @keyframes scorePopIn { 0% { opacity: 0; transform: translateX(-10px); } 100% { opacity: 1; transform: translateX(0); } }
+
+  /* Title Screen */
+  .title-container { text-align: center; padding-top: 15vh; }
+  .title-pre { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 6px; color: var(--text-dim); margin-bottom: 12px; }
+  .title-main { font-size: 3.2rem; font-weight: 900; background: linear-gradient(135deg, var(--accent), #e8c87a); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.1; margin-bottom: 8px; }
+  .title-sub { font-size: 1rem; color: var(--text-dim); margin-bottom: 50px; font-style: italic; }
+
+  .btn { display: inline-block; padding: 14px 40px; background: linear-gradient(135deg, var(--accent), #c4903a); color: var(--bg-dark); font-weight: 700; font-size: 1rem; border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; font-family: inherit; letter-spacing: 1px; }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(212, 160, 74, 0.35); }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: 0.4; pointer-events: none; }
+  .btn-secondary { background: transparent; border: 2px solid var(--accent); color: var(--accent); }
+  .btn-secondary:hover { background: rgba(212, 160, 74, 0.1); }
+  .btn-danger { background: linear-gradient(135deg, #f87171, #c53030); color: white; }
+
+  .name-input { background: var(--bg-card); border: 2px solid rgba(212, 160, 74, 0.3); color: var(--text); font-size: 1.2rem; padding: 12px 20px; border-radius: 12px; text-align: center; width: 100%; max-width: 300px; font-family: inherit; outline: none; transition: border-color 0.3s; margin-bottom: 20px; }
+  .name-input:focus { border-color: var(--accent); }
+
+  .narrative { font-size: 1.15rem; line-height: 1.8; color: var(--text); margin-bottom: 30px; }
+  .narrative em { color: var(--accent); font-style: normal; font-weight: 600; }
+  .narrative-dim { color: var(--text-dim); font-size: 0.95rem; }
+
+  /* Day Header */
+  .day-header { text-align: center; margin-bottom: 24px; }
+  .day-label { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 4px; color: var(--text-dim); }
+  .day-number { font-size: 2.4rem; font-weight: 900; color: var(--accent); }
+  .day-instruction { font-size: 0.95rem; color: var(--text-dim); margin-top: 4px; }
+
+  /* Scenario Card */
+  .scenario-card {
+    background: var(--bg-card);
+    border-radius: 14px;
+    padding: 28px 24px;
+    margin-bottom: 20px;
+    line-height: 1.8;
+    border-left: 4px solid var(--accent);
+    font-size: 1.05rem;
+  }
+
+  /* Response Text Area */
+  .response-area { margin-bottom: 20px; }
+
+  .response-textarea {
+    width: 100%;
+    min-height: 120px;
+    max-height: 300px;
+    background: var(--bg-card);
+    border: 2px solid rgba(212, 160, 74, 0.2);
+    color: var(--text);
+    font-size: 1rem;
+    padding: 16px;
+    border-radius: 12px;
+    font-family: inherit;
+    line-height: 1.6;
+    outline: none;
+    transition: border-color 0.3s;
+    resize: vertical;
+  }
+
+  .response-textarea:focus { border-color: var(--accent); }
+  .response-textarea::placeholder { color: var(--text-dim); }
+
+  .char-count {
+    text-align: right;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-top: 6px;
+    margin-bottom: 12px;
+  }
+
+  .char-count.warning { color: var(--fail); }
+
+  /* Loading Spinner */
+  .loading-area {
+    text-align: center;
+    padding: 40px 20px;
+  }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid rgba(212, 160, 74, 0.2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 16px;
+  }
+
+  .loading-text {
+    color: var(--text-dim);
+    font-size: 0.95rem;
+  }
+
+  /* LLM Evaluation Result */
+  .eval-result {
+    background: var(--bg-card);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 20px;
+    animation: slideUp 0.5s ease;
+  }
+
+  .eval-reflection {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 20px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-style: italic;
+  }
+
+  .eval-scores { margin-bottom: 16px; }
+
+  .eval-score-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 10px;
+    opacity: 0;
+    animation: scorePopIn 0.4s ease forwards;
+  }
+
+  .eval-score-icon { font-size: 1.1rem; width: 24px; text-align: center; }
+  .eval-score-label { font-size: 0.85rem; font-weight: 600; width: 80px; flex-shrink: 0; }
+  .eval-score-bar-bg { flex: 1; height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+  .eval-score-bar-fill { height: 100%; border-radius: 4px; transition: width 0.8s ease; }
+  .eval-score-value { font-size: 0.85rem; font-weight: 700; width: 36px; text-align: right; flex-shrink: 0; }
+
+  .eval-reasoning {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    line-height: 1.6;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .eval-reasoning-item {
+    margin-bottom: 4px;
+  }
+
+  .eval-reasoning-item .stat-name {
+    font-weight: 600;
+  }
+
+  /* Stat Bars */
+  .stats-panel { background: var(--bg-card); border-radius: 14px; padding: 16px 20px; margin-bottom: 20px; }
+  .stats-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 3px; color: var(--text-dim); margin-bottom: 12px; text-align: center; }
+
+  .stat-row { display: flex; align-items: center; margin-bottom: 8px; gap: 10px; }
+  .stat-row:last-child { margin-bottom: 0; }
+  .stat-label { font-size: 0.8rem; font-weight: 600; width: 90px; flex-shrink: 0; }
+  .stat-bar-bg { flex: 1; height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+  .stat-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; width: 0%; }
+  .stat-prayer .stat-bar-fill { background: var(--prayer); }
+  .stat-scripture .stat-bar-fill { background: var(--scripture); }
+  .stat-fellowship .stat-bar-fill { background: var(--fellowship); }
+  .stat-integrity .stat-bar-fill { background: var(--integrity); }
+  .stat-service .stat-bar-fill { background: var(--service); }
+  .stat-value { font-size: 0.8rem; font-weight: 700; width: 32px; text-align: right; flex-shrink: 0; }
+
+  /* Ark Meter */
+  .ark-meter { text-align: center; margin-bottom: 24px; }
+  .ark-visual { font-size: 3rem; margin-bottom: 4px; transition: all 0.5s ease; }
+  .ark-percent { font-size: 1.4rem; font-weight: 900; color: var(--accent); }
+  .ark-label { font-size: 0.75rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 2px; }
+
+  /* Phone Notification / Scroll Temptation */
+  .phone-temptation {
+    background: linear-gradient(135deg, rgba(255,107,157,0.08), rgba(78,205,196,0.08));
+    border: 1px solid rgba(255,107,157,0.2);
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+    cursor: pointer;
+    animation: phonePulse 2s ease infinite;
+    transition: all 0.3s ease;
+  }
+
+  .phone-temptation:hover {
+    background: linear-gradient(135deg, rgba(255,107,157,0.15), rgba(78,205,196,0.15));
+    border-color: rgba(255,107,157,0.4);
+  }
+
+  .phone-badge {
+    display: inline-block;
+    font-size: 2rem;
+    margin-bottom: 8px;
+    animation: badgeWiggle 1s ease infinite;
+  }
+
+  .phone-notif-count {
+    display: inline-block;
+    background: var(--scroll-pink);
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: 4px;
+    vertical-align: super;
+  }
+
+  .phone-tempt-text {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .phone-tempt-text em {
+    color: var(--scroll-pink);
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  .skip-scroll {
+    display: block;
+    margin: 12px auto 0;
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .skip-scroll:hover { color: var(--text); }
+
+  /* ============================================
+     DOOM SCROLL MINI-GAME OVERLAY
+     ============================================ */
+  .scroll-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    z-index: 200;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .scroll-overlay.active {
+    display: flex;
+  }
+
+  .phone-frame {
+    width: 340px;
+    max-width: 90vw;
+    height: 620px;
+    max-height: 85vh;
+    background: #1a1a2e;
+    border-radius: 32px;
+    border: 3px solid #333;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 0 60px rgba(255,107,157,0.2);
+  }
+
+  .phone-top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px 8px;
+    background: #1a1a2e;
+    font-size: 0.8rem;
+    color: #999;
+    flex-shrink: 0;
+  }
+
+  .phone-close-btn {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #999;
+    font-size: 1rem;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .phone-close-btn:hover { background: rgba(255,255,255,0.2); color: white; }
+
+  .phone-app-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 18px 12px;
+    background: #1a1a2e;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    flex-shrink: 0;
+  }
+
+  .phone-app-name {
+    font-weight: 900;
+    font-size: 1.1rem;
+    background: linear-gradient(135deg, var(--scroll-pink), var(--scroll-blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .phone-likes {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--scroll-pink);
+  }
+
+  .phone-feed {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    scroll-behavior: smooth;
+  }
+
+  .phone-feed::-webkit-scrollbar { width: 0; }
+
+  .feed-post {
+    background: linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feed-post:hover { background: rgba(255,255,255,0.06); }
+  .feed-post:active { transform: scale(0.98); }
+
+  .feed-post.liked {
+    border-color: rgba(255,107,157,0.3);
+    background: rgba(255,107,157,0.05);
+  }
+
+  .feed-post-emoji { font-size: 1.8rem; margin-bottom: 6px; }
+  .feed-post-text { font-size: 0.85rem; color: #ccc; line-height: 1.4; margin-bottom: 6px; }
+  .feed-post-likes { font-size: 0.75rem; color: #777; }
+  .feed-post-likes.liked { color: var(--scroll-pink); }
+
+  .heart-float {
+    position: absolute;
+    font-size: 1.4rem;
+    pointer-events: none;
+    animation: floatUp 0.8s ease forwards;
+    z-index: 10;
+  }
+
+  .phone-bottom-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 18px 14px;
+    background: #1a1a2e;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    flex-shrink: 0;
+  }
+
+  .phone-timer {
+    font-size: 0.85rem;
+    color: #777;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .phone-timer.warning { color: var(--fail); font-weight: 600; }
+
+  .phone-warning-text {
+    font-size: 0.75rem;
+    color: var(--fail);
+    opacity: 0;
+    transition: opacity 0.5s;
+    text-align: center;
+    flex: 1;
+  }
+
+  .phone-warning-text.visible { opacity: 1; }
+
+  .phone-put-down {
+    background: linear-gradient(135deg, var(--accent), #c4903a);
+    border: none;
+    color: var(--bg-dark);
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .phone-put-down:hover { transform: scale(1.05); }
+
+  /* Rain & Storm Effects */
+  .rain-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 100; overflow: hidden; }
+  .rain-overlay.active { display: block; }
+  .raindrop { position: absolute; top: -20px; width: 2px; height: 15px; background: linear-gradient(transparent, rgba(150, 180, 255, 0.5)); animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh); } }
+  .lightning-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(200, 210, 255, 0.15); pointer-events: none; z-index: 99; animation: lightning 0.5s ease; }
+  .lightning-overlay.flash { display: block; }
+
+  /* Storm Screen */
+  .storm-header { text-align: center; margin-bottom: 20px; }
+  .storm-number { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 4px; color: var(--fail); }
+  .storm-name { font-size: 1.8rem; font-weight: 900; margin-top: 4px; line-height: 1.2; }
+  .storm-scenario { background: var(--bg-card); border-radius: 14px; padding: 24px; margin-bottom: 20px; line-height: 1.7; border-left: 4px solid var(--fail); }
+  .storm-outcome { border-radius: 14px; padding: 24px; margin-bottom: 20px; line-height: 1.7; animation: slideUp 0.5s ease; }
+  .storm-outcome.pass { background: rgba(74, 222, 128, 0.08); border-left: 4px solid var(--pass); }
+  .storm-outcome.fail { background: rgba(248, 113, 113, 0.08); border-left: 4px solid var(--fail); }
+  .storm-outcome.excel { background: rgba(250, 204, 21, 0.08); border-left: 4px solid var(--excel); }
+  .outcome-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 3px; font-weight: 700; margin-bottom: 8px; }
+  .outcome-label.pass { color: var(--pass); }
+  .outcome-label.fail { color: var(--fail); }
+  .outcome-label.excel { color: var(--excel); }
+
+  /* Results Screen */
+  .results-header { text-align: center; margin-bottom: 30px; }
+  .results-score { font-size: 3.2rem; font-weight: 900; }
+  .results-subtitle { color: var(--text-dim); font-size: 0.9rem; margin-top: 4px; line-height: 1.6; }
+  .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+  .result-card { background: var(--bg-card); border-radius: 12px; padding: 16px; text-align: center; }
+  .result-card .icon { font-size: 1.5rem; margin-bottom: 4px; }
+  .result-card .label { font-size: 0.75rem; color: var(--text-dim); }
+  .result-card .value { font-size: 1.4rem; font-weight: 900; }
+
+  .scripture-box { background: linear-gradient(135deg, rgba(212, 160, 74, 0.1), rgba(212, 160, 74, 0.02)); border: 1px solid rgba(212, 160, 74, 0.2); border-radius: 14px; padding: 28px 24px; text-align: center; margin-bottom: 24px; }
+  .scripture-text { font-size: 1.05rem; line-height: 1.8; color: var(--text); font-style: italic; margin-bottom: 12px; }
+  .scripture-ref { font-size: 0.85rem; color: var(--accent); font-weight: 600; font-style: normal; }
+
+  .twist-box { background: var(--bg-card); border-radius: 14px; padding: 24px; margin-bottom: 24px; text-align: center; line-height: 1.7; animation: slideUp 0.6s ease; }
+  .twist-box .icon { font-size: 2rem; margin-bottom: 8px; }
+
+  /* Journal */
+  .journal-section { margin-bottom: 24px; }
+  .journal-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 3px; color: var(--text-dim); margin-bottom: 12px; text-align: center; }
+  .journal-entry { background: var(--bg-card); border-radius: 10px; padding: 14px 16px; margin-bottom: 8px; font-size: 0.9rem; line-height: 1.5; border-left: 3px solid var(--accent); }
+  .journal-entry .day-tag { font-size: 0.7rem; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px; }
+
+  /* Surprise interrupt */
+  .interrupt-banner { background: linear-gradient(135deg, rgba(248, 113, 113, 0.15), rgba(248, 113, 113, 0.05)); border: 1px solid rgba(248, 113, 113, 0.3); border-radius: 14px; padding: 20px 24px; text-align: center; margin-bottom: 20px; animation: shake 0.5s ease; }
+  .interrupt-title { font-size: 1.4rem; font-weight: 900; color: var(--fail); margin-bottom: 4px; }
+
+  .scroll-penalty-note { background: rgba(248, 113, 113, 0.08); border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; color: var(--fail); margin-bottom: 16px; text-align: center; }
+
+  .text-center { text-align: center; }
+  .mt-20 { margin-top: 20px; }
+  .mb-12 { margin-bottom: 12px; }
+  .mb-20 { margin-bottom: 20px; }
+  .mb-30 { margin-bottom: 30px; }
+
+  /* Responsive */
+  @media (max-width: 500px) {
+    .title-main { font-size: 2.4rem; }
+    .results-grid { grid-template-columns: 1fr 1fr; }
+    #game { padding: 16px; }
+    .storm-name { font-size: 1.5rem; }
+    .phone-frame { height: 560px; }
+    .scenario-card { padding: 20px 18px; font-size: 0.95rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="rain-overlay" class="rain-overlay"></div>
+<div id="lightning-overlay" class="lightning-overlay"></div>
+
+<!-- DOOM SCROLL MINI-GAME OVERLAY -->
+<div id="scroll-overlay" class="scroll-overlay">
+  <div class="phone-frame">
+    <div class="phone-top-bar">
+      <span id="phone-clock">9:41</span>
+      <button class="phone-close-btn" id="phone-close-btn">&times;</button>
+    </div>
+    <div class="phone-app-bar">
+      <span class="phone-app-name">DoomScroll</span>
+      <span class="phone-likes" id="phone-likes-display">&hearts; 0</span>
+    </div>
+    <div class="phone-feed" id="phone-feed"></div>
+    <div class="phone-bottom-bar">
+      <span class="phone-timer" id="phone-timer">0:00</span>
+      <span class="phone-warning-text" id="phone-warning"></span>
+      <button class="phone-put-down" id="phone-put-down">Put it down</button>
+    </div>
+  </div>
+</div>
+
+<div id="game">
+
+  <!-- TITLE SCREEN -->
+  <div id="screen-title" class="screen active fade-in">
+    <div class="title-container">
+      <div class="title-pre">A 5-Minute Experience</div>
+      <div class="title-main">Before the Storm</div>
+      <div class="title-sub">Build your ark. The rain is coming.</div>
+      <div>
+        <input type="text" id="player-name" class="name-input" placeholder="Your first name" maxlength="20" autocomplete="off">
+      </div>
+      <button class="btn" id="btn-start">Begin</button>
+    </div>
+  </div>
+
+  <!-- INTRO SCREEN -->
+  <div id="screen-intro" class="screen">
+    <div style="padding-top: 10vh;">
+      <p class="narrative" id="intro-text"></p>
+      <div class="text-center mt-20">
+        <button class="btn" id="btn-intro-next">I'm ready</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUILDING SCREEN -->
+  <div id="screen-building" class="screen">
+    <div class="ark-meter">
+      <div class="ark-visual" id="ark-visual">🪵</div>
+      <div class="ark-percent" id="ark-percent">0%</div>
+      <div class="ark-label">Ark Readiness</div>
+    </div>
+
+    <div class="day-header">
+      <div class="day-label">Day</div>
+      <div class="day-number" id="day-number">1</div>
+      <div class="day-instruction" id="day-instruction">What would you do?</div>
+    </div>
+
+    <div id="building-content"></div>
+
+    <div class="stats-panel" id="stats-panel">
+      <div class="stats-title">Your Ark</div>
+      <div class="stat-row stat-prayer">
+        <span class="stat-label" style="color:var(--prayer)">🙏 Prayer</span>
+        <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-prayer"></div></div>
+        <span class="stat-value" id="val-prayer">0</span>
+      </div>
+      <div class="stat-row stat-scripture">
+        <span class="stat-label" style="color:var(--scripture)">📖 Scripture</span>
+        <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-scripture"></div></div>
+        <span class="stat-value" id="val-scripture">0</span>
+      </div>
+      <div class="stat-row stat-fellowship">
+        <span class="stat-label" style="color:var(--fellowship)">👫 Friends</span>
+        <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-fellowship"></div></div>
+        <span class="stat-value" id="val-fellowship">0</span>
+      </div>
+      <div class="stat-row stat-integrity">
+        <span class="stat-label" style="color:var(--integrity)">💎 Integrity</span>
+        <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-integrity"></div></div>
+        <span class="stat-value" id="val-integrity">0</span>
+      </div>
+      <div class="stat-row stat-service">
+        <span class="stat-label" style="color:var(--service)">🤝 Service</span>
+        <div class="stat-bar-bg"><div class="stat-bar-fill" id="bar-service"></div></div>
+        <span class="stat-value" id="val-service">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SURPRISE STORM (mid-build) -->
+  <div id="screen-surprise" class="screen"></div>
+
+  <!-- STORM INTRO -->
+  <div id="screen-storm-intro" class="screen">
+    <div style="padding-top: 20vh; text-align: center;">
+      <div style="font-size: 3rem; margin-bottom: 12px;">⛈️</div>
+      <div id="storm-intro-text" class="narrative" style="text-align:center;"></div>
+      <div class="mt-20">
+        <button class="btn btn-danger" id="btn-storm-start">Face the Storm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORM SCREEN -->
+  <div id="screen-storm" class="screen">
+    <div class="storm-header">
+      <div class="storm-number" id="storm-label">Storm 1 of 5</div>
+      <div class="storm-name" id="storm-name"></div>
+    </div>
+    <div id="storm-body"></div>
+    <div class="text-center">
+      <button class="btn" id="btn-storm-next" style="display:none;">Continue</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="screen-results" class="screen"></div>
+</div>
+
+<script>
+// ============================================================
+// SCENARIOS - Hard moral dilemmas requiring written responses
+// ============================================================
+
+const SCENARIOS = [
+  {
+    day: 1,
+    title: "The Unanswerable Question",
+    scenario: `You're walking home from Timpview past the Y Mountain trailhead when your little brother—who goes to Provo Peaks Elementary—catches up to you, crying. His best friend's dog just got hit by a car on Canyon Road, right in front of them.\n\nBetween sobs, he looks up at you and asks:\n\n"Why does God let bad things happen? If He loves us, why didn't He save Biscuit? We prayed for him every night."\n\nHe's 8. You can see the Provo Temple from where you're standing. He's looking at you like you have the answer. You don't.`,
+    prompt: "What do you say to him?"
+  },
+  {
+    day: 2,
+    title: "The Loyalty Test",
+    scenario: `Your best friend at Timpview tells you in confidence that they cheated on the AP History final—the one worth 40% of the grade. They got a copy of the answer key from someone on the football team and used it. They're counting on that grade for a BYU scholarship.\n\nThat night, the teacher emails the whole class: "I have reason to believe academic dishonesty occurred on the final. If anyone has information, I'm asking you to come forward by Friday. No one who comes forward voluntarily will face disciplinary action."\n\nYour best friend texts you at 11 PM: "You promised you wouldn't tell. Please. BYU is my whole plan."`,
+    prompt: "What do you do? Walk me through your thinking."
+  },
+  {
+    day: 3,
+    title: "The Invisible Kid",
+    scenario: `There's a new kid who just moved to Provo from out of state—they're not LDS, they don't know anyone, and they've been sitting alone at lunch in the Timpview cafeteria for three weeks straight. Today at a combined youth activity at the Provo stake center, your friend group is all together and you notice your closest friend whispering: "Don't invite them to sit with us. They're so awkward. They don't even know what mutual is."\n\nEveryone laughs quietly. The new kid is ten feet away, pretending to scroll on their phone, but you can see their jaw tighten. They heard.\n\nYour friends look at you, waiting for you to laugh too.`,
+    prompt: "What do you do in this moment? Be specific."
+  },
+  {
+    day: 4,
+    title: "The Secret You Carry",
+    scenario: `Your parents sat you down last night in the living room and told you something heavy: your dad lost his job at the Provo office, and they're behind on the mortgage. They might have to sell the house and move out of the Timpview boundaries. Your mom cried. Your dad—who's been an elder's quorum president for two years—looked like he aged ten years.\n\nThey asked you not to tell anyone. "We don't need the ward knowing our business."\n\nToday at Timpview, your friend group is planning a weekend ski trip to Sundance. Tickets and rentals are $95 each. Everyone's hyped. Someone turns to you at your locker: "You're coming, right?" You can't afford it, and you can't explain why. Another friend adds, "Don't be lame—literally everyone is going."`,
+    prompt: "How do you handle this? What do you say to your friends, and what do you do when you get home?"
+  },
+  {
+    day: 5,
+    title: "The Uncomfortable Mercy",
+    scenario: `A classmate at Timpview has made your life miserable for months—mocking you in the halls by the T-Bird mural, making comments in seminary, turning mutual friends against you. It's been relentless.\n\nToday, you walk into the cafeteria and see them sitting alone by the windows. Their eyes are red. You overhear someone near the vending machines whisper that their parent was just diagnosed with cancer—the whole family is falling apart.\n\nNobody is going near them. The same people who laughed at their jokes last week are avoiding them now. They're just sitting there, staring at a tray they haven't touched.\n\nYou have a clear choice: walk past to your usual table (no one would blame you), or sit down across from the person who has tormented you.`,
+    prompt: "What do you do? Why?"
+  },
+  {
+    day: 6,
+    title: "The Promise vs. The Dream",
+    scenario: `Three weeks ago, you promised Sister Hernandez—an elderly widow in your Provo ward who lives alone off Center Street—that you'd help her move to a new apartment this Saturday. She has no family in Utah and specifically asked you because "you're the only young person who actually shows up when they say they will."\n\nThis morning, your crush texts the group chat: "Hey! A bunch of us are going to Utah Lake Saturday and then getting food at Cubby's after. Wanna come? 😊" This is the invitation you've been hoping for ALL year. Your heart jumps.\n\nYou check the calendar. Same day. Same time. You could probably tell Sister Hernandez you're sick. She'd never know. She doesn't even have your Instagram.`,
+    prompt: "What do you decide? Talk me through what you're feeling and what you choose."
+  },
+  {
+    day: 7,
+    title: "The Evidence",
+    scenario: `You find out that a close friend—someone in your Timpview friend group and your seminary class—has been spreading lies about you behind your back for weeks. Not small stuff. They told people in the stake that you did something you absolutely didn't do, and it's starting to affect how people treat you at school AND at church. You're getting weird looks in the halls and at youth activities.\n\nYou have the screenshots from a group chat. Undeniable proof.\n\nIf you post them to your story, your name is cleared instantly. Half of Timpview will see the truth by lunch. But your friend will be humiliated—publicly exposed as a liar in front of the school and the ward. The friendship is over, and probably their reputation in the stake too.\n\nIf you don't share them, the lies keep spreading. People keep looking at you sideways at school and in the halls at church. Your friend gets away with it.\n\nThere might be a third option. But it's harder than either of these.`,
+    prompt: "What do you do with the screenshots? What's the harder third option, if you can find it?"
+  }
+];
+
+const SURPRISE_SCENARIO = {
+  title: "Wait—",
+  intro: "You're walking through the Timpview halls between third and fourth period when a freshman from your ward stops you near the seminary building. They look nervous—fidgeting with their lanyard, avoiding your eyes.",
+  scenario: `"Hey... can I ask you something? My friend—she's not a member—says God doesn't answer prayers. Like, at all. She said praying is just talking to the ceiling. And... I didn't know what to say because honestly, sometimes in seminary I wonder the same thing.\n\nEveryone in Provo just seems so sure. But I'm not. Do you think He actually listens?"`,
+  prompt: "What do you say to this kid?"
+};
+
+// ============================================================
+// STORMS - Test accumulated stats
+// ============================================================
+
+const STORMS = [
+  {
+    name: "The Screenshot",
+    icon: "📸",
+    scenario: "Someone from Timpview screenshots a private group chat conversation and sends it around. Out of context, you look terrible. By lunch in the cafeteria, people you barely know are giving you looks. It's spreading through Snapchat stories across half the school and even into the seminary group chat. Your phone is blowing up—and not in a good way.",
+    tests: ['fellowship', 'integrity'],
+    thresholds: { fail: 4, pass: 8 },
+    outcomes: {
+      excel: "Your real friends at Timpview don't even flinch. \"We know who you are,\" one texts. And because you've been consistently honest, the people who actually know you shut the rumors down before they hit the ward. The truth has a way of being louder when you've lived it. By tomorrow, it's old news.",
+      pass: "It stings, but the friends you've invested in check in on you. You're honest about what happened, and most people at school respect that. It takes a couple days, but the storm passes. You're still standing in those hallways.",
+      fail: "The rumors spread fast through Timpview and you don't have people in your corner vouching for you. You try to explain but it comes across defensive. It lingers for weeks—at school, at church, everywhere. You realize too late that reputations are built *before* they're tested."
+    }
+  },
+  {
+    name: "The Question That Keeps You Up",
+    icon: "🌙",
+    scenario: "It's midnight in Provo. You can see the temple lit up through your window. You can't sleep. A thought keeps circling: \"What if none of this is true? What if I've just believed it because everyone around me does—my family, my ward, half of Timpview? What if I've been going through the motions my whole life and it doesn't actually mean anything?\" In a city where everyone seems so sure, the doubt feels suffocating. And it won't let you rest.",
+    tests: ['scripture', 'prayer'],
+    thresholds: { fail: 4, pass: 8 },
+    outcomes: {
+      excel: "You've been here before—not this exact question, but the weight of it. You open your scriptures to a verse you marked recently. You kneel and pray, not for the doubt to vanish, but for the strength to keep going anyway. And something quiet comes: not a shout, but a steadiness. You remember what you've felt—not what everyone else told you to feel, but what YOU felt. That's enough for tonight.",
+      pass: "You pray. It's not a soaring spiritual experience—it's more like holding on. You remember a verse about faith being a seed. Maybe you don't have all the answers, but you have enough to not let go. You fall asleep still wondering, but also still believing.",
+      fail: "The doubt spirals. You don't have scriptures to anchor to, and prayer feels like shouting into the dark. You stay up too late, scrolling for answers that don't come. By morning, you're exhausted and shaky walking into Timpview. The doubt doesn't destroy you—but it shakes you harder than it needed to."
+    }
+  },
+  {
+    name: "The Family Fracture",
+    icon: "🏠",
+    scenario: "Your parents sit you down after dinner at your house near the Timpview boundary. Something is wrong—you can tell by the way they look at each other before speaking. They tell you something that changes how your home feels. Maybe it's financial. Maybe it's their marriage. The details don't matter as much as the fact that suddenly, your safe place doesn't feel safe. And on Sunday, they'll both sit in the chapel like nothing happened.",
+    tests: ['prayer', 'service'],
+    thresholds: { fail: 4, pass: 8 },
+    outcomes: {
+      excel: "That night, you do something unexpected. You pray for your parents by name. Then you get up and do the dishes without being asked. Small? Sure. But your mom sees you and her eyes fill with tears. \"Thank you,\" she whispers. Over the next weeks, you become the steady one at home. Not because you have to—because you built the capacity to be.",
+      pass: "You don't have the words to fix it, but you've got enough in your tank to keep showing up. You pray more than usual. You help where you can. It's not heroic—it's just faithfulness in a hard season.",
+      fail: "You retreat to your room. You don't know how to help and you don't have the spiritual reserves to handle the weight. The house feels cold for weeks. You wish you'd practiced being the kind of person who steps toward hard things instead of away from them."
+    }
+  },
+  {
+    name: "The Party",
+    icon: "🎭",
+    scenario: "Friday night. The invite comes from someone at Timpview you really like. \"Party up Provo Canyon. It'll be chill.\" You know it won't be chill—not the kind of chill that aligns with the person you're trying to be. But your crush is going. Half the junior class is going. And saying no means being home on a Friday night in Provo while everyone else's stories blow up.",
+    tests: ['integrity', 'fellowship'],
+    thresholds: { fail: 4, pass: 8 },
+    outcomes: {
+      excel: "You text back: \"I'm out, but let's do something this weekend.\" No drama. No preaching. And then something surprising happens—two friends from Timpview text you saying they didn't want to go either. You end up getting food at Cubby's and having the better night. Integrity is magnetic when you actually live it.",
+      pass: "You say no. It's not easy, and you second-guess it for about an hour. But you've got friends who back your choice, and by Saturday morning, you're glad you stayed true.",
+      fail: "You go. You don't do anything terrible, but you spend the whole night feeling like you're wearing someone else's skin. On the drive back down the canyon, you feel hollow. You had no one in your corner saying \"let's do something else instead.\""
+    }
+  },
+  {
+    name: "Someone Needs You",
+    icon: "🆘",
+    scenario: "A friend from Timpview sends a text at 11 PM: \"I don't know if I can keep doing this.\" You read it three times. Your stomach drops. This isn't drama. This isn't about a breakup or a bad grade. This is real. You're lying in your bed in Provo and someone you care about is somewhere in this same city, hurting. What you do next matters more than almost anything you've ever done.",
+    tests: ['service', 'fellowship'],
+    thresholds: { fail: 4, pass: 8 },
+    outcomes: {
+      excel: "You call immediately. They pick up, surprised anyone called. You listen—really listen—for forty minutes. You don't try to fix it. You say, \"I'm here. I'm not going anywhere.\" Then you help them figure out next steps—talking to their parents, the bishop, or a counselor at Timpview. You were ready for this moment because you've practiced showing up.",
+      pass: "You text back right away: \"I'm here. Can I call you?\" You listen. You care. You don't have all the right words, but your presence matters more than eloquence. You suggest they talk to someone who can help.",
+      fail: "You stare at the text, panicked. You don't know what to say. You type and delete three times, then send a weak \"you okay?\" Twenty minutes of silence. You didn't have the relational foundation or the serving instincts to step into this moment. They're somewhere in Provo hurting, and you froze."
+    }
+  }
+];
+
+const PERFECT_STORM = {
+  name: "The Perfect Storm",
+  icon: "🌊",
+  scenario: "It all hits at once. AP test week at Timpview. A friendship in your group imploding over something stupid that turned serious. Doubts creeping back every time you see the temple on the drive home. Your parents barely speaking at dinner. And then someone posts something on social media—someone you respected—that makes you question whether trying to be a good person in Provo is even worth it when the whole thing might just be cultural pressure dressed up as faith.",
+  thresholds: { fail: 12, pass: 22 },
+  outcomes: {
+    excel: "Everything crashes against you—and you don't break. Not because you're invincible, but because every plank you laid holds. Your prayers give you peace in the chaos. Your scripture study reminds you who you're built on. Your friends from Timpview show up without being asked. Your integrity means you have nothing to hide. Your service habits mean you know how to carry weight.\n\nThe storm rages. But your ark holds. You hold.",
+    pass: "It's rough. Really rough. There are moments where you wonder if the foundation will hold. But the habits you built—imperfect as they are—give you just enough to keep going. You bend, but you don't break. You come out tired, but still standing in those Timpview halls.\n\nYour ark creaks, but it floats.",
+    fail: "The wave hits and it takes you under. Not forever—you survive. But you spend weeks trying to recover what could've been prevented. The tools you needed were the ones you didn't build. Prayer feels distant. Scriptures feel unfamiliar. Friends feel scarce. Integrity feels shaky.\n\nYou learn the hardest lesson: the time to build an ark is before the rain."
+  }
+};
+
+// ============================================================
+// SCROLL MINI-GAME DATA
+// ============================================================
+
+const SCROLL_POSTS = [
+  { emoji: '🐕', text: "This golden retriever failing at catching treats is the content I need", likes: '2.3M' },
+  { emoji: '🍳', text: "POV: Gordon Ramsay rates your scrambled eggs", likes: '1.1M' },
+  { emoji: '😂', text: "When your mom says \"we need to talk\" and you mentally review your entire life history", likes: '4.7M' },
+  { emoji: '🎵', text: "3-hour lo-fi beats to procrastinate/study to", likes: '890K' },
+  { emoji: '🤯', text: "This optical illusion will LITERALLY break your brain (not clickbait)", likes: '3.2M' },
+  { emoji: '🐱', text: "Cat discovers gravity isn't real (WATCH TILL THE END)", likes: '5.1M' },
+  { emoji: '🍕', text: "Ranking every pizza topping tier list... pineapple is S-tier don't @ me", likes: '1.8M' },
+  { emoji: '🏔️', text: "POV: you hiked the Y and now you can't walk for 3 days", likes: '412K' },
+  { emoji: '🎮', text: "I beat this impossible game level blindfolded (my reaction is priceless)", likes: '2.9M' },
+  { emoji: '💅', text: "Get ready with me: doing absolutely nothing productive for 4 hours", likes: '3.4M' },
+  { emoji: '🦥', text: "This sloth yawning is my entire personality", likes: '1.2M' },
+  { emoji: '🌮', text: "Rating every Provo restaurant's queso so you don't have to", likes: '287K' },
+  { emoji: '🎤', text: "When the seminary teacher calls on you and you weren't listening but somehow get it right", likes: '6.8M' },
+  { emoji: '🐸', text: "This frog sitting in a tiny chair is healing my inner child", likes: '2.7M' },
+  { emoji: '🏈', text: "Timpview vs Provo rivalry game highlights are UNHINGED this year", likes: '98K' },
+  { emoji: '🤖', text: "AI tries to draw my face and I have never been more insulted", likes: '7.3M' },
+  { emoji: '🎪', text: "This guy solving a Rubik's cube while juggling is NOT okay", likes: '4.1M' },
+  { emoji: '🧁', text: "Making the world's tiniest cake for no reason at all", likes: '2.2M' },
+  { emoji: '⛷️', text: "When Sundance opens early and you skip 6th period to get first tracks", likes: '156K' },
+  { emoji: '🐧', text: "Penguin falls over, gets back up, immediately falls again. That's the whole video.", likes: '8.9M' },
+  { emoji: '🎬', text: "Explaining the entire Marvel timeline in 60 seconds (impossible challenge)", likes: '3.6M' },
+  { emoji: '🥤', text: "Ranking every dirty soda combination at Swig... the results will shock you", likes: '341K' },
+];
+
+const NOTIFICATION_COUNTS = [3, 17, 42, 0, 89, 156, 999];
+
+// ============================================================
+// GAME STATE
+// ============================================================
+
+const state = {
+  playerName: '',
+  day: 1,
+  stats: { prayer: 0, scripture: 0, fellowship: 0, integrity: 0, service: 0 },
+  scrollCount: 0,
+  scrollTotalSeconds: 0,
+  dayResponses: [],
+  dayReflections: [],
+  stormIndex: 0,
+  stormResults: [],
+  surpriseDone: false,
+  surpriseReflection: null,
+  phase: 'title',
+  scrollGameActive: false,
+  scrollGameLikes: 0,
+  scrollGameTimer: null,
+  scrollGameStartTime: null,
+};
+
+// ============================================================
+// DOM HELPERS
+// ============================================================
+
+function $(id) { return document.getElementById(id); }
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active', 'fade-in'));
+  const screen = $(id);
+  screen.classList.add('active', 'fade-in');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function typeWriter(element, text, speed = 20) {
+  return new Promise(resolve => {
+    element.innerHTML = '';
+    let i = 0;
+    function type() {
+      if (i < text.length) {
+        if (text[i] === '<') {
+          const endTag = text.indexOf('>', i);
+          element.innerHTML += text.substring(i, endTag + 1);
+          i = endTag + 1;
+        } else {
+          element.innerHTML += text[i];
+          i++;
+        }
+        setTimeout(type, speed);
+      } else { resolve(); }
+    }
+    type();
+  });
+}
+
+// ============================================================
+// STATS & ARK
+// ============================================================
+
+const STAT_MAX_DISPLAY = 10; // Bar shows full at 10
+const TOTAL_MAX_DISPLAY = 42; // 100% readiness benchmark
+
+function updateStatsUI() {
+  ['prayer', 'scripture', 'fellowship', 'integrity', 'service'].forEach(stat => {
+    const val = state.stats[stat];
+    const pct = Math.min(100, (val / STAT_MAX_DISPLAY) * 100);
+    $(`bar-${stat}`).style.width = pct + '%';
+    $(`val-${stat}`).textContent = val.toFixed(1);
+  });
+
+  const total = getTotalStats();
+  const pct = Math.min(100, Math.round((total / TOTAL_MAX_DISPLAY) * 100));
+  $('ark-percent').textContent = pct + '%';
+
+  const visuals = ['🪵', '🪵🪵', '🔨🪵', '⛵', '🚢', '🚢✨', '🏆⛵✨'];
+  const level = Math.min(6, Math.floor(pct / 15));
+  $('ark-visual').textContent = visuals[level];
+}
+
+function getTotalStats() {
+  return Object.values(state.stats).reduce((a, b) => a + b, 0);
+}
+
+function getStatSum(stats) {
+  return stats.reduce((sum, s) => sum + state.stats[s], 0);
+}
+
+// ============================================================
+// LLM INTEGRATION
+// ============================================================
+
+async function callLLM(scenario, response, day) {
+  try {
+    const res = await fetch('/api/evaluate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scenario, response, day })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || `Server error ${res.status}`);
+    }
+
+    return await res.json();
+  } catch (error) {
+    console.error('LLM call failed:', error);
+    // Fallback: basic keyword scoring
+    return fallbackScoring(response);
+  }
+}
+
+function fallbackScoring(response) {
+  const lower = response.toLowerCase();
+  const scores = { prayer: 0.2, scripture: 0.2, fellowship: 0.2, integrity: 0.2, service: 0.2 };
+  const reasoning = {};
+
+  const keywords = {
+    prayer: ['pray', 'god', 'heavenly father', 'kneel', 'spirit', 'spiritual', 'faith', 'divine', 'lord'],
+    scripture: ['scripture', 'bible', 'verse', 'commandment', 'gospel', 'church', 'teaching', 'wisdom', 'nephi', 'alma'],
+    fellowship: ['friend', 'listen', 'talk', 'together', 'love', 'care', 'relationship', 'hug', 'community', 'family'],
+    integrity: ['honest', 'truth', 'right', 'wrong', 'admit', 'stand up', 'courage', 'promise', 'own up', 'confess'],
+    service: ['help', 'serve', 'give', 'sacrifice', 'volunteer', 'others', 'selfless', 'assist', 'support']
+  };
+
+  for (const [stat, words] of Object.entries(keywords)) {
+    const found = words.filter(w => lower.includes(w));
+    if (found.length > 0) {
+      scores[stat] = Math.min(2.0, 0.3 + found.length * 0.35);
+      reasoning[stat] = `Mentioned: ${found.join(', ')}`;
+    } else {
+      reasoning[stat] = 'Not specifically addressed';
+    }
+  }
+
+  // Bonus for length/thoughtfulness
+  if (response.length > 200) {
+    Object.keys(scores).forEach(k => scores[k] = Math.min(2.0, scores[k] + 0.15));
+  }
+
+  return {
+    scores,
+    reflection: "Your response shows thought and care. (Note: AI evaluation was unavailable, so this is a simplified scoring. Your real answer may deserve more credit.)",
+    reasoning
+  };
+}
+
+// ============================================================
+// RENDER LLM EVALUATION RESULT
+// ============================================================
+
+function renderEvalResult(evalData) {
+  const statMeta = {
+    prayer:     { icon: '🙏', color: 'var(--prayer)',     name: 'Prayer' },
+    scripture:  { icon: '📖', color: 'var(--scripture)',   name: 'Scripture' },
+    fellowship: { icon: '👫', color: 'var(--fellowship)',  name: 'Fellowship' },
+    integrity:  { icon: '💎', color: 'var(--integrity)',   name: 'Integrity' },
+    service:    { icon: '🤝', color: 'var(--service)',     name: 'Service' },
+  };
+
+  const scoreRows = Object.entries(evalData.scores).map(([stat, val], i) => {
+    const meta = statMeta[stat];
+    const pct = Math.min(100, (val / 2.0) * 100);
+    return `<div class="eval-score-row" style="animation-delay: ${i * 0.12}s">
+      <span class="eval-score-icon">${meta.icon}</span>
+      <span class="eval-score-label" style="color:${meta.color}">${meta.name}</span>
+      <div class="eval-score-bar-bg"><div class="eval-score-bar-fill" style="width:${pct}%; background:${meta.color}; transition-delay:${i * 0.12}s"></div></div>
+      <span class="eval-score-value" style="color:${meta.color}">+${val.toFixed(1)}</span>
+    </div>`;
+  }).join('');
+
+  const reasoningRows = evalData.reasoning ? Object.entries(evalData.reasoning)
+    .filter(([stat, reason]) => evalData.scores[stat] > 0.3)
+    .map(([stat, reason]) => {
+      const meta = statMeta[stat];
+      return `<div class="eval-reasoning-item"><span class="stat-name" style="color:${meta.color}">${meta.icon} ${meta.name}:</span> ${reason}</div>`;
+    }).join('') : '';
+
+  return `
+    <div class="eval-result">
+      <div class="eval-reflection">"${evalData.reflection}"</div>
+      <div class="eval-scores">${scoreRows}</div>
+      ${reasoningRows ? `<div class="eval-reasoning">${reasoningRows}</div>` : ''}
+    </div>
+  `;
+}
+
+// ============================================================
+// RAIN EFFECTS
+// ============================================================
+
+function startRain(intensity = 100) {
+  const overlay = $('rain-overlay');
+  overlay.innerHTML = '';
+  overlay.classList.add('active');
+  for (let i = 0; i < intensity; i++) {
+    const drop = document.createElement('div');
+    drop.className = 'raindrop';
+    drop.style.left = Math.random() * 100 + '%';
+    drop.style.animationDuration = (0.4 + Math.random() * 0.5) + 's';
+    drop.style.animationDelay = Math.random() * 2 + 's';
+    drop.style.opacity = 0.3 + Math.random() * 0.5;
+    overlay.appendChild(drop);
+  }
+}
+
+function stopRain() {
+  const overlay = $('rain-overlay');
+  overlay.classList.remove('active');
+  overlay.innerHTML = '';
+}
+
+function flashLightning() {
+  const overlay = $('lightning-overlay');
+  overlay.classList.add('flash');
+  setTimeout(() => overlay.classList.remove('flash'), 500);
+}
+
+// ============================================================
+// TITLE & INTRO
+// ============================================================
+
+$('btn-start').addEventListener('click', () => {
+  const name = $('player-name').value.trim();
+  if (!name) {
+    $('player-name').style.borderColor = 'var(--fail)';
+    $('player-name').focus();
+    return;
+  }
+  state.playerName = name;
+  showScreen('screen-intro');
+  const introText = `<em>${name}</em>, here's the deal.<br><br>A storm is coming. You don't know exactly when. You don't know how bad it'll get. You just know it's real.<br><br>You have <em>7 days</em> to prepare. Each day, you'll face a situation that tests your character. There are no multiple-choice answers—you have to decide what you'd actually do, in your own words.<br><br>An AI will read your response and evaluate how much spiritual strength you're building—across prayer, scripture knowledge, fellowship, integrity, and service.<br><br>Oh, and your phone will keep buzzing. The scroll is always calling. Try not to give in.<br><br><em>Build wisely. The rain won't wait until you're ready.</em>`;
+  typeWriter($('intro-text'), introText, 15);
+});
+
+$('player-name').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') $('btn-start').click();
+});
+
+$('btn-intro-next').addEventListener('click', () => {
+  state.phase = 'building';
+  showScreen('screen-building');
+  renderBuildingDay();
+});
+
+// ============================================================
+// BUILDING PHASE - Scenario + Written Response + LLM Eval
+// ============================================================
+
+function renderBuildingDay() {
+  const scenario = SCENARIOS[state.day - 1];
+  $('day-number').textContent = state.day;
+  $('day-instruction').textContent = scenario.title;
+
+  const content = $('building-content');
+  content.innerHTML = `
+    <div class="scenario-card" id="scenario-card">${scenario.scenario.replace(/\n/g, '<br>')}</div>
+    <div class="response-area" id="response-area">
+      <div style="font-size: 0.9rem; color: var(--accent); font-weight: 600; margin-bottom: 8px;">${scenario.prompt}</div>
+      <textarea class="response-textarea" id="player-response" placeholder="Type your honest response here..." rows="5"></textarea>
+      <div class="char-count" id="char-count">0 characters (minimum 20)</div>
+      <div class="text-center">
+        <button class="btn" id="btn-submit-response" disabled>Submit Response</button>
+      </div>
+    </div>
+    <div id="loading-area" style="display:none;" class="loading-area">
+      <div class="spinner"></div>
+      <div class="loading-text">Evaluating your response...</div>
+    </div>
+    <div id="eval-result-area" style="display:none;"></div>
+    <div id="temptation-area" style="display:none;"></div>
+    <div id="next-day-area" style="display:none;"></div>
+  `;
+
+  // Wire up textarea
+  const textarea = $('player-response');
+  const charCount = $('char-count');
+  const submitBtn = $('btn-submit-response');
+
+  textarea.addEventListener('input', () => {
+    const len = textarea.value.trim().length;
+    charCount.textContent = `${len} character${len !== 1 ? 's' : ''} (minimum 20)`;
+    charCount.classList.toggle('warning', len > 0 && len < 20);
+    submitBtn.disabled = len < 20;
+  });
+
+  submitBtn.addEventListener('click', () => submitResponse(scenario));
+
+  // Allow Cmd/Ctrl+Enter to submit
+  textarea.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !submitBtn.disabled) {
+      submitResponse(scenario);
+    }
+  });
+
+  updateStatsUI();
+  setTimeout(() => textarea.focus(), 300);
+}
+
+async function submitResponse(scenario) {
+  const textarea = $('player-response');
+  const response = textarea.value.trim();
+  if (response.length < 20) return;
+
+  // Store the response
+  state.dayResponses.push({ day: state.day, scenario: scenario.title, response });
+
+  // Hide input, show loading
+  $('response-area').style.display = 'none';
+  $('loading-area').style.display = 'block';
+
+  // Call LLM
+  const evalData = await callLLM(
+    scenario.scenario + '\n\n' + scenario.prompt,
+    response,
+    state.day
+  );
+
+  // Apply scores to state
+  for (const [stat, val] of Object.entries(evalData.scores)) {
+    if (state.stats.hasOwnProperty(stat)) {
+      state.stats[stat] += val;
+    }
+  }
+
+  // Store reflection
+  state.dayReflections.push({ day: state.day, reflection: evalData.reflection });
+
+  // Hide loading, show results
+  $('loading-area').style.display = 'none';
+  $('eval-result-area').style.display = 'block';
+  $('eval-result-area').innerHTML = renderEvalResult(evalData);
+
+  updateStatsUI();
+
+  // After a beat, show temptation or next day
+  setTimeout(() => {
+    // Check for surprise storm after day 4
+    if (state.day === 4 && !state.surpriseDone) {
+      $('next-day-area').style.display = 'block';
+      $('next-day-area').innerHTML = `<div class="text-center mt-20">
+        <button class="btn" id="btn-continue-day">Continue →</button>
+      </div>`;
+      $('btn-continue-day').addEventListener('click', () => {
+        state.surpriseDone = true;
+        showSurpriseStorm();
+      });
+      return;
+    }
+
+    showTemptation();
+  }, 800);
+}
+
+function showTemptation() {
+  const notifCount = NOTIFICATION_COUNTS[state.day - 1] || 99;
+  if (notifCount === 0) {
+    // Day 4 surprise path - skip temptation
+    showNextDayButton();
+    return;
+  }
+
+  const temptTexts = [
+    "Your phone just buzzed. Probably nothing important... but what if it is?",
+    "The group chat is going OFF right now. Everyone's sending memes.",
+    "Someone tagged you in something. Don't you want to see what it is?",
+    "",
+    "You've got a TON of notifications piling up. The red badges are staring at you.",
+    "Your favorite creator just posted. It's probably their best one yet.",
+    "One last scroll before the storm? You've earned it... haven't you?",
+  ];
+
+  $('temptation-area').style.display = 'block';
+  $('temptation-area').innerHTML = `
+    <div class="phone-temptation" id="phone-tempt-btn">
+      <div class="phone-badge">📱 <span class="phone-notif-count">${notifCount}${notifCount >= 999 ? '+' : ''}</span></div>
+      <div class="phone-tempt-text">${temptTexts[state.day - 1]}<br><em>Tap to check your phone...</em></div>
+    </div>
+    <button class="skip-scroll" id="btn-skip-scroll">Put the phone away. Keep building.</button>
+  `;
+
+  $('phone-tempt-btn').addEventListener('click', () => openScrollGame());
+  $('btn-skip-scroll').addEventListener('click', () => {
+    $('temptation-area').style.display = 'none';
+    showNextDayButton();
+  });
+}
+
+function showNextDayButton() {
+  $('next-day-area').style.display = 'block';
+  const isLastDay = state.day >= 7;
+  $('next-day-area').innerHTML = `<div class="text-center mt-20">
+    <button class="btn" id="btn-next-day">${isLastDay ? 'The Storm Approaches →' : 'Next Day →'}</button>
+  </div>`;
+
+  $('btn-next-day').addEventListener('click', () => {
+    state.day++;
+    if (state.day > 7) {
+      showStormIntro();
+    } else {
+      showScreen('screen-building');
+      renderBuildingDay();
+    }
+  });
+}
+
+// ============================================================
+// SURPRISE STORM (Day 4)
+// ============================================================
+
+function showSurpriseStorm() {
+  startRain(40);
+  flashLightning();
+
+  const s = SURPRISE_SCENARIO;
+  const screen = $('screen-surprise');
+  screen.innerHTML = `
+    <div class="interrupt-banner">
+      <div class="interrupt-title">⚡ Unexpected Challenge</div>
+      <div style="color: var(--text-dim); font-size: 0.9rem;">Storms don't wait until you're ready.</div>
+    </div>
+    <div class="storm-scenario">
+      <p>${s.intro}</p>
+      <p style="margin-top: 12px; font-weight: 600;">${s.scenario.replace(/\n/g, '<br>')}</p>
+    </div>
+    <div id="surprise-response-area">
+      <div style="font-size: 0.9rem; color: var(--accent); font-weight: 600; margin-bottom: 8px;">${s.prompt}</div>
+      <textarea class="response-textarea" id="surprise-response" placeholder="What do you say?" rows="4"></textarea>
+      <div class="char-count" id="surprise-char-count">0 characters (minimum 20)</div>
+      <div class="text-center">
+        <button class="btn" id="btn-surprise-submit" disabled>Respond</button>
+      </div>
+    </div>
+    <div id="surprise-loading" style="display:none;" class="loading-area">
+      <div class="spinner"></div>
+      <div class="loading-text">Evaluating your response...</div>
+    </div>
+    <div id="surprise-eval-area" style="display:none;"></div>
+    <div id="surprise-continue" style="display:none;" class="text-center mt-20">
+      <button class="btn" id="btn-surprise-continue">Keep Building → Day 5</button>
+    </div>
+  `;
+
+  showScreen('screen-surprise');
+
+  const textarea = $('surprise-response');
+  const charCount = $('surprise-char-count');
+  const submitBtn = $('btn-surprise-submit');
+
+  textarea.addEventListener('input', () => {
+    const len = textarea.value.trim().length;
+    charCount.textContent = `${len} character${len !== 1 ? 's' : ''} (minimum 20)`;
+    charCount.classList.toggle('warning', len > 0 && len < 20);
+    submitBtn.disabled = len < 20;
+  });
+
+  submitBtn.addEventListener('click', async () => {
+    const response = textarea.value.trim();
+    if (response.length < 20) return;
+
+    state.dayResponses.push({ day: 4.5, scenario: 'Surprise: ' + s.title, response });
+
+    $('surprise-response-area').style.display = 'none';
+    $('surprise-loading').style.display = 'block';
+
+    const evalData = await callLLM(
+      s.scenario + '\n\n' + s.prompt,
+      response,
+      '4 (Surprise Challenge)'
+    );
+
+    for (const [stat, val] of Object.entries(evalData.scores)) {
+      if (state.stats.hasOwnProperty(stat)) {
+        state.stats[stat] += val;
+      }
+    }
+
+    state.surpriseReflection = evalData.reflection;
+    state.dayReflections.push({ day: 4.5, reflection: evalData.reflection });
+
+    $('surprise-loading').style.display = 'none';
+    $('surprise-eval-area').style.display = 'block';
+    $('surprise-eval-area').innerHTML = renderEvalResult(evalData);
+
+    updateStatsUI();
+
+    setTimeout(() => {
+      $('surprise-continue').style.display = 'block';
+    }, 600);
+  });
+
+  $('screen-surprise').addEventListener('click', (e) => {
+    if (e.target.id === 'btn-surprise-continue') {
+      stopRain();
+      state.day++;
+      showScreen('screen-building');
+      renderBuildingDay();
+    }
+  });
+
+  setTimeout(() => textarea.focus(), 400);
+}
+
+// ============================================================
+// DOOM SCROLL MINI-GAME
+// ============================================================
+
+function openScrollGame() {
+  state.scrollGameActive = true;
+  state.scrollGameLikes = 0;
+  state.scrollGameStartTime = Date.now();
+
+  // Generate feed
+  const feed = $('phone-feed');
+  feed.innerHTML = '';
+
+  const shuffled = [...SCROLL_POSTS].sort(() => Math.random() - 0.5);
+  const posts = [...shuffled, ...shuffled].slice(0, 25); // Repeat for length
+
+  posts.forEach((post, i) => {
+    const div = document.createElement('div');
+    div.className = 'feed-post';
+    div.innerHTML = `
+      <div class="feed-post-emoji">${post.emoji}</div>
+      <div class="feed-post-text">${post.text}</div>
+      <div class="feed-post-likes" id="post-likes-${i}">♡ ${post.likes}</div>
+    `;
+    div.addEventListener('click', () => likePost(div, i, post));
+    feed.appendChild(div);
+  });
+
+  // Update displays
+  $('phone-likes-display').textContent = '♥ 0';
+  $('phone-timer').textContent = '0:00';
+  $('phone-timer').classList.remove('warning');
+  $('phone-warning').textContent = '';
+  $('phone-warning').classList.remove('visible');
+
+  // Start timer
+  state.scrollGameTimer = setInterval(updateScrollTimer, 1000);
+
+  // Show overlay
+  $('scroll-overlay').classList.add('active');
+}
+
+function likePost(div, index, post) {
+  if (div.classList.contains('liked')) return;
+
+  div.classList.add('liked');
+  state.scrollGameLikes++;
+
+  // Update like text
+  const likesEl = div.querySelector('.feed-post-likes');
+  likesEl.textContent = `♥ ${post.likes}`;
+  likesEl.classList.add('liked');
+
+  // Heart float animation
+  const heart = document.createElement('div');
+  heart.className = 'heart-float';
+  heart.textContent = '❤️';
+  heart.style.left = (Math.random() * 60 + 20) + '%';
+  heart.style.top = '50%';
+  div.appendChild(heart);
+  setTimeout(() => heart.remove(), 800);
+
+  // Update total likes display
+  $('phone-likes-display').textContent = `♥ ${state.scrollGameLikes}`;
+
+  // Auto-scroll to show next posts
+  const feed = $('phone-feed');
+  feed.scrollBy({ top: 80, behavior: 'smooth' });
+}
+
+function updateScrollTimer() {
+  if (!state.scrollGameActive) return;
+
+  const elapsed = Math.floor((Date.now() - state.scrollGameStartTime) / 1000);
+  const mins = Math.floor(elapsed / 60);
+  const secs = elapsed % 60;
+  $('phone-timer').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+
+  // Warnings at different thresholds
+  const warning = $('phone-warning');
+  if (elapsed >= 45) {
+    $('phone-timer').classList.add('warning');
+    warning.textContent = 'The ark isn\'t building itself...';
+    warning.classList.add('visible');
+  } else if (elapsed >= 25) {
+    warning.textContent = 'You\'ve been here a while...';
+    warning.classList.add('visible');
+  } else if (elapsed >= 12) {
+    warning.textContent = 'Time is passing...';
+    warning.classList.add('visible');
+  }
+}
+
+function closeScrollGame() {
+  if (!state.scrollGameActive) return;
+  state.scrollGameActive = false;
+  clearInterval(state.scrollGameTimer);
+
+  const elapsed = Math.floor((Date.now() - state.scrollGameStartTime) / 1000);
+  state.scrollTotalSeconds += elapsed;
+
+  // Determine scroll penalty
+  if (elapsed >= 10) {
+    state.scrollCount++;
+  }
+
+  // Hide overlay
+  $('scroll-overlay').classList.remove('active');
+
+  // Hide temptation, show next day
+  $('temptation-area').style.display = 'none';
+
+  // Show result of scrolling
+  if (elapsed >= 10) {
+    const messages = [
+      { min: 10, max: 25, text: "That was longer than you meant to scroll. The feed always is." },
+      { min: 25, max: 45, text: "You lost track of time. The ark isn't building itself." },
+      { min: 45, max: Infinity, text: "That was a LOT of scrolling. The storm doesn't care about your feed." }
+    ];
+    const msg = messages.find(m => elapsed >= m.min && elapsed < m.max);
+
+    $('next-day-area').style.display = 'block';
+    const isLastDay = state.day >= 7;
+    $('next-day-area').innerHTML = `
+      <div class="scroll-penalty-note">📱 ${msg.text} (+1 scroll penalty)</div>
+      <div class="text-center">
+        <button class="btn" id="btn-next-day">${isLastDay ? 'The Storm Approaches →' : 'Next Day →'}</button>
+      </div>
+    `;
+  } else {
+    showNextDayButton();
+    return;
+  }
+
+  $('btn-next-day').addEventListener('click', () => {
+    state.day++;
+    if (state.day > 7) {
+      showStormIntro();
+    } else {
+      showScreen('screen-building');
+      renderBuildingDay();
+    }
+  });
+}
+
+// Wire up close buttons
+$('phone-close-btn').addEventListener('click', closeScrollGame);
+$('phone-put-down').addEventListener('click', closeScrollGame);
+
+// ============================================================
+// STORM INTRO
+// ============================================================
+
+function showStormIntro() {
+  const total = getTotalStats();
+  const pct = Math.min(100, Math.round((total / TOTAL_MAX_DISPLAY) * 100));
+
+  let readiness;
+  if (pct >= 70) readiness = "Your ark looks solid. Let's see if it holds.";
+  else if (pct >= 45) readiness = "Your ark has some planks. Some gaps too. We'll see.";
+  else readiness = "Your ark is... mostly hopes and good intentions. Brace yourself.";
+
+  $('storm-intro-text').innerHTML = `The sky darkens. The wind picks up. Your phone buzzes with warnings.<br><br>Your ark is at <em>${pct}% readiness</em>. ${readiness}<br><br><em>5 storms are coming. Then one more.</em>`;
+
+  startRain(60);
+  setTimeout(flashLightning, 800);
+  showScreen('screen-storm-intro');
+}
+
+$('btn-storm-start').addEventListener('click', () => {
+  state.stormIndex = 0;
+  showStorm();
+});
+
+// ============================================================
+// STORM PHASE
+// ============================================================
+
+function showStorm() {
+  const isLast = state.stormIndex >= STORMS.length;
+  const storm = isLast ? PERFECT_STORM : STORMS[state.stormIndex];
+
+  startRain(isLast ? 200 : 80 + state.stormIndex * 25);
+  if (state.stormIndex % 2 === 0 || isLast) setTimeout(flashLightning, 400);
+  if (isLast) setTimeout(flashLightning, 1200);
+
+  $('storm-label').textContent = isLast
+    ? 'THE FINAL STORM'
+    : `Storm ${state.stormIndex + 1} of ${STORMS.length}`;
+  $('storm-name').textContent = (storm.icon || '') + ' ' + storm.name;
+
+  let scrollPenalty = '';
+  if (state.scrollCount >= 3 && !isLast) {
+    scrollPenalty = `<div class="scroll-penalty-note">📱 Your muscle memory reaches for your phone. You lose focus before snapping back. (${state.scrollCount} times scrolling catching up...)</div>`;
+  } else if (state.scrollCount >= 3 && isLast) {
+    scrollPenalty = `<div class="scroll-penalty-note">📱 Every hour you spent scrolling echoes now. Your attention is fractured. (${state.scrollCount} times scrolling catching up...)</div>`;
+  }
+
+  $('storm-body').innerHTML = `
+    ${scrollPenalty}
+    <div class="storm-scenario">${storm.scenario}</div>
+    <div class="text-center mb-20">
+      <button class="btn btn-secondary" id="btn-storm-reveal">See what happens...</button>
+    </div>
+    <div id="storm-outcome-area" style="display:none;"></div>
+  `;
+
+  $('btn-storm-next').style.display = 'none';
+  showScreen('screen-storm');
+
+  $('btn-storm-reveal').addEventListener('click', () => {
+    revealStormOutcome(storm, isLast);
+  });
+}
+
+function revealStormOutcome(storm, isLast) {
+  $('btn-storm-reveal').style.display = 'none';
+
+  let statSum;
+  if (isLast) {
+    statSum = getTotalStats();
+    if (state.scrollCount >= 3) statSum = Math.max(0, statSum - 3);
+    if (state.scrollCount >= 5) statSum = Math.max(0, statSum - 3); // Extra penalty
+  } else {
+    statSum = getStatSum(storm.tests);
+    if (state.scrollCount >= 3) statSum = Math.max(0, statSum - 1.5);
+  }
+
+  let result, outcomeClass;
+  if (statSum >= storm.thresholds.pass + 5) {
+    result = storm.outcomes.excel; outcomeClass = 'excel';
+  } else if (statSum >= storm.thresholds.pass) {
+    result = storm.outcomes.pass; outcomeClass = 'pass';
+  } else {
+    result = storm.outcomes.fail; outcomeClass = 'fail';
+  }
+
+  state.stormResults.push({ name: storm.name, outcome: outcomeClass });
+
+  let bonusNote = '';
+  if (!isLast && storm.tests && storm.tests.includes('fellowship') && state.stats.fellowship >= 6 && outcomeClass !== 'excel') {
+    bonusNote = `<div style="margin-top: 12px; padding: 12px; background: rgba(244, 114, 182, 0.1); border-radius: 8px; font-size: 0.9rem;">
+      👫 <strong>Friendship bonus:</strong> A friend you invested in reaches out unprompted. "Hey—I've got your back."
+    </div>`;
+  }
+
+  let testedLabel = '';
+  if (!isLast) {
+    const testLabels = storm.tests.map(t => {
+      const icons = { prayer: '🙏', scripture: '📖', fellowship: '👫', integrity: '💎', service: '🤝' };
+      return `${icons[t]} ${t.charAt(0).toUpperCase() + t.slice(1)} (${state.stats[t].toFixed(1)})`;
+    });
+    testedLabel = `<div style="text-align: center; color: var(--text-dim); font-size: 0.85rem; margin-bottom: 16px;">
+      Tested: ${testLabels.join(' + ')}${state.scrollCount >= 3 ? ' · 📱 Scroll penalty: -1.5' : ''}
+    </div>`;
+  } else {
+    testedLabel = `<div style="text-align: center; color: var(--text-dim); font-size: 0.85rem; margin-bottom: 16px;">
+      Tested: Everything you've built (Total: ${getTotalStats().toFixed(1)})${state.scrollCount >= 3 ? ` · 📱 Scroll penalty: -${state.scrollCount >= 5 ? 6 : 3}` : ''}
+    </div>`;
+  }
+
+  const resultParagraphs = result.split('\n').filter(p => p.trim()).map(p => `<p style="margin-bottom: 8px;">${p.trim()}</p>`).join('');
+
+  $('storm-outcome-area').innerHTML = `
+    <div class="storm-outcome ${outcomeClass}">
+      <div class="outcome-label ${outcomeClass}">${outcomeClass === 'excel' ? '✨ Your ark held strong' : outcomeClass === 'pass' ? '🛟 You weathered it' : '🌊 The wave hit hard'}</div>
+      ${resultParagraphs}
+      ${bonusNote}
+    </div>
+    ${testedLabel}
+  `;
+  $('storm-outcome-area').style.display = 'block';
+  $('storm-outcome-area').style.animation = 'slideUp 0.5s ease';
+
+  $('btn-storm-next').style.display = 'inline-block';
+  $('btn-storm-next').textContent = isLast ? 'See Results →' : state.stormIndex === STORMS.length - 1 ? 'The Final Storm →' : 'Next Storm →';
+
+  $('btn-storm-next').onclick = () => {
+    if (isLast) {
+      stopRain();
+      showResults();
+    } else {
+      state.stormIndex++;
+      showStorm();
+    }
+  };
+}
+
+// ============================================================
+// RESULTS
+// ============================================================
+
+function showResults() {
+  stopRain();
+
+  const total = getTotalStats();
+  const pct = Math.min(100, Math.round((total / TOTAL_MAX_DISPLAY) * 100));
+  const stormsPassed = state.stormResults.filter(r => r.outcome !== 'fail').length;
+  const stormsExcelled = state.stormResults.filter(r => r.outcome === 'excel').length;
+  const totalStorms = state.stormResults.length;
+
+  let grade, gradeColor, summary;
+  if (stormsExcelled >= 4) {
+    grade = 'Master Builder'; gradeColor = 'var(--excel)';
+    summary = `${state.playerName}, you built something real. When the storms came, your ark didn't just survive—it carried others too.`;
+  } else if (stormsPassed >= 4) {
+    grade = 'Storm Survivor'; gradeColor = 'var(--pass)';
+    summary = `${state.playerName}, your ark had some rough patches, but it held when it mattered. You bent—but you didn't break.`;
+  } else if (stormsPassed >= 2) {
+    grade = 'Under Construction'; gradeColor = 'var(--accent)';
+    summary = `${state.playerName}, some planks held, some didn't. The good news? Every storm you survived taught you what to build next.`;
+  } else {
+    grade = 'Lesson Learned'; gradeColor = 'var(--fail)';
+    summary = `${state.playerName}, the storms were rough. But you're still here. And now you know exactly what to build—and why.`;
+  }
+
+  // Build journal entries from LLM reflections
+  const journalHTML = state.dayReflections.map(entry => {
+    const dayLabel = entry.day === 4.5 ? 'Surprise Challenge' : `Day ${entry.day}`;
+    return `<div class="journal-entry">
+      <div class="day-tag">${dayLabel}</div>
+      <div>${entry.reflection}</div>
+    </div>`;
+  }).join('');
+
+  // Twist text
+  let twistText;
+  if (stormsPassed >= 4) {
+    twistText = `Here's something you didn't know:<br><br>Someone was watching. Not to judge—to learn. A younger kid in your ward saw how you handled the storms. How you prayed when things got hard. How you stood when others folded.<br><br>They told their mom: <em>"I want to be like ${state.playerName} when things get scary."</em><br><br>Your ark wasn't just for you.`;
+  } else if (stormsPassed >= 2) {
+    twistText = `Here's something you didn't know:<br><br>Someone was watching. They saw you struggle—and they saw you keep going anyway. A friend mentioned to someone else: <em>"${state.playerName} is trying really hard to figure things out."</em><br><br>Even an unfinished ark can inspire someone to start building.`;
+  } else {
+    twistText = `Here's something you didn't know:<br><br>Someone was watching. They saw you struggle. And instead of judging, they thought: <em>"If ${state.playerName} is going to try again, maybe I should too."</em><br><br>The ark isn't finished. But the storm taught you what matters. That's not failure—that's the foundation.`;
+  }
+
+  const screen = $('screen-results');
+  screen.innerHTML = `
+    <div class="results-header" style="padding-top: 5vh;">
+      <div style="font-size: 3rem; margin-bottom: 8px;">⛅</div>
+      <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 3px; color: var(--text-dim);">The Storm Has Passed</div>
+      <div class="results-score" style="color: ${gradeColor};">${grade}</div>
+      <div class="results-subtitle">${summary}</div>
+    </div>
+
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="icon">⛈️</div>
+        <div class="value">${stormsPassed}/${totalStorms}</div>
+        <div class="label">Storms weathered</div>
+      </div>
+      <div class="result-card">
+        <div class="icon">✨</div>
+        <div class="value">${stormsExcelled}</div>
+        <div class="label">Storms excelled</div>
+      </div>
+      <div class="result-card">
+        <div class="icon">🪵</div>
+        <div class="value">${pct}%</div>
+        <div class="label">Ark completeness</div>
+      </div>
+      <div class="result-card">
+        <div class="icon">📱</div>
+        <div class="value">${state.scrollCount}</div>
+        <div class="label">Times scrolled</div>
+      </div>
+    </div>
+
+    <div class="stats-panel">
+      <div class="stats-title">What You Built</div>
+      ${['prayer', 'scripture', 'fellowship', 'integrity', 'service'].map(stat => {
+        const icons = { prayer: '🙏', scripture: '📖', fellowship: '👫', integrity: '💎', service: '🤝' };
+        const names = { prayer: 'Prayer', scripture: 'Scripture', fellowship: 'Friends', integrity: 'Integrity', service: 'Service' };
+        const val = state.stats[stat];
+        const pctStat = Math.min(100, (val / STAT_MAX_DISPLAY) * 100);
+        return `<div class="stat-row stat-${stat}">
+          <span class="stat-label" style="color:var(--${stat})">${icons[stat]} ${names[stat]}</span>
+          <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${pctStat}%"></div></div>
+          <span class="stat-value">${val.toFixed(1)}</span>
+        </div>`;
+      }).join('')}
+    </div>
+
+    ${journalHTML ? `
+    <div class="journal-section">
+      <div class="journal-title">Your Spiritual Journal</div>
+      ${journalHTML}
+    </div>` : ''}
+
+    <div id="twist-area" style="display:none;">
+      <div class="twist-box">
+        <div class="icon">💡</div>
+        <p>${twistText}</p>
+      </div>
+    </div>
+
+    <div id="scripture-area" style="display:none;">
+      <div class="scripture-box">
+        <p class="scripture-text">"Fear not, little flock; do good; let earth and hell combine against you, for if ye are built upon my rock, they cannot prevail."</p>
+        <p class="scripture-ref">— D&C 6:34</p>
+      </div>
+
+      <div style="text-align: center; padding: 12px 0 40px;">
+        <p style="color: var(--text-dim); font-size: 0.95rem; line-height: 1.7; margin-bottom: 20px;">
+          The storms in this game were made up.<br>
+          The real ones are coming.<br>
+          <em style="color: var(--accent);">Build your ark today.</em>
+        </p>
+        <button class="btn" id="btn-play-again">Play Again</button>
+      </div>
+    </div>
+
+    <div class="text-center mb-30" id="reveal-twist-area">
+      <button class="btn btn-secondary" id="btn-reveal-twist">One more thing...</button>
+    </div>
+  `;
+
+  showScreen('screen-results');
+
+  $('btn-reveal-twist').addEventListener('click', () => {
+    $('reveal-twist-area').style.display = 'none';
+    $('twist-area').style.display = 'block';
+    $('twist-area').style.animation = 'slideUp 0.6s ease';
+
+    setTimeout(() => {
+      $('scripture-area').style.display = 'block';
+      $('scripture-area').style.animation = 'fadeInSlow 1.5s ease forwards';
+    }, 2000);
+  });
+
+  screen.addEventListener('click', (e) => {
+    if (e.target.id === 'btn-play-again') {
+      location.reload();
+    }
+  });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+
+$('player-name').focus();
+</script>
+
+</body>
+</html>

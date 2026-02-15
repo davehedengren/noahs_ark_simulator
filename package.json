@@ -1,0 +1,13 @@
+{
+  "name": "noahs-ark-simulator",
+  "version": "2.0.0",
+  "description": "Before the Storm - Build your spiritual ark through moral choices",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "dotenv": "^16.4.0"
+  }
+}
